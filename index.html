@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas — bibiaomsin</title>
+  <style>
+    :root {
+      --bg1: #120816;
+      --bg2: #281126;
+      --rose: #ff9ebb;
+      --champagne: #ffe8be;
+      --glass: rgba(255, 235, 242, 0.08);
+      --border: rgba(255, 220, 232, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 158, 187, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 80% 78%, rgba(255, 214, 170, 0.12) 0%, transparent 50%),
+        linear-gradient(170deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+    canvas#treeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      touch-action: manipulation;
+    }
+    .ui {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 16px 20px;
+      gap: 16px;
+      pointer-events: none;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      font-size: 13px;
+      line-height: 1.25;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rose);
+      flex: 0 0 auto;
+    }
+    .eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+    .eq span {
+      width: 2.5px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--champagne);
+      opacity: 0.55;
+      transition: height 0.2s ease;
+    }
+    .eq.playing span:nth-child(1) { height: 12px; opacity: 1; }
+    .eq.playing span:nth-child(2) { height: 7px; opacity: 1; }
+    .eq.playing span:nth-child(3) { height: 13px; opacity: 1; }
+    .music-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+    }
+    .music-sub {
+      font-size: 11px;
+      color: rgba(255, 232, 190, 0.78);
+      margin-top: 2px;
+    }
+    .card {
+      pointer-events: auto;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 22px 18px;
+      border-radius: 26px;
+      background: rgba(34, 17, 36, 0.62);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      text-align: center;
+      display: none;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+    .card.open { display: block; }
+    .card h1 {
+      font-size: 23px;
+      color: var(--champagne);
+      margin-bottom: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .card p {
+      font-size: 14px;
+      line-height: 1.75;
+      color: rgba(255, 245, 248, 0.92);
+    }
+    .card-footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: rgba(255, 224, 234, 0.78);
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(14, 7, 20, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .overlay.hidden { display: none; }
+    .open-btn {
+      margin-top: 18px;
+      padding: 13px 28px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff8fb1, #ffe5b4);
+      color: #1d0d1f;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="treeCanvas"></canvas>
+
+  <div class="overlay" id="overlay">
+    <div style="text-align:center; max-width:360px;">
+      <div style="font-size:13px; letter-spacing:2px; color:var(--rose);">FOR BIBIAOMSIN</div>
+      <h2 style="font-size:30px; margin-top:6px;">Merry Christmas</h2>
+      <p style="margin-top:8px; font-size:14px; opacity:.88;">From bibimat</p>
+      <button class="open-btn" id="openBtn" type="button">เปิดการ์ดคริสต์มาส</button>
+    </div>
+  </div>
+
+  <div class="ui">
+    <div class="topbar">
+      <div class="pill">
+        <span class="dot"></span>
+        <span>bibiaomsin · From bibimat</span>
+      </div>
+      <button class="pill" id="musicBtn" type="button">
+        <span id="musicState">▶</span>
+        <span class="eq" id="eq"><span></span><span></span><span></span></span>
+        <span class="music-meta">
+          <span>love 4 granted</span>
+          <span class="music-sub" id="musicSub">tap to play</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="card" id="card">
+      <h1>Merry Christmas, bibiaomsin</h1>
+      <p>
+        คริสต์มาสนี้ขอให้เบบี๋มีความสุข ขอให้สุขภาพแข็งแรง ไม่ป่วย ทำอะไรก็ขอให้ผ่านไปได้ด้วยดี
+        ขอให้หายคัดจมูก ขอให้หายปวดหลัง ขอให้หายปวดขา ขอให้ประจำเดือนมาแล้วหมดไวๆ
+        แต่อยากให้เบบี๋ลดน้ำหวานลง และกินของที่มีประโยชน์เยอะๆ เป็นห่วง
+        สุดท้ายแล้วที่อยากจะบอกคือเป็นห่วงนะจุ๊บๆ
+      </p>
+      <div class="card-footer">
+        <span>From bibimat</span>
+        <span>tap tree to scatter ✨</span>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="https://files.catbox.moe/lzvncs.mp3" preload="metadata"></audio>
+
+  <script>
+    const START_AT = 102; // 1:42
+    const audio = document.getElementById("bgMusic");
+    const overlay = document.getElementById("overlay");
+    const card = document.getElementById("card");
+    const openBtn = document.getElementById("openBtn");
+    const musicBtn = document.getElementById("musicBtn");
+    const musicState = document.getElementById("musicState");
+    const musicSub = document.getElementById("musicSub");
+    const eq = document.getElementById("eq");
+    let didSeek = false;
+
+    function syncPlayerUI(isPlaying) {
+      musicState.textContent = isPlaying ? "❚❚" : "▶";
+      musicSub.textContent = isPlaying ? "playing" : "paused";
+      eq.classList.toggle("playing", isPlaying);
+    }
+
+    function seekToStart(force = false) {
+      if (!Number.isFinite(audio.duration) || audio.duration <= START_AT) return;
+      if (!didSeek || force) {
+        try {
+          audio.currentTime = START_AT;
+          didSeek = true;
+        } catch (_) {}
+      }
+    }
+
+    audio.addEventListener("loadedmetadata", () => seekToStart(false));
+    audio.addEventListener("canplay", () => seekToStart(false));
+    audio.addEventListener("play", () => syncPlayerUI(true));
+    audio.addEventListener("pause", () => syncPlayerUI(false));
+    audio.addEventListener("ended", () => {
+      seekToStart(true);
+      audio.play().catch(() => {});
+    });
+
+    async function toggleMusic(forcePlay = false) {
+      try {
+        if (audio.paused || forcePlay) {
+          seekToStart(false);
+          await audio.play();
+          setTimeout(() => seekToStart(false), 300);
+          syncPlayerUI(true);
+        } else {
+          audio.pause();
+          syncPlayerUI(false);
+        }
+      } catch (_) {
+        syncPlayerUI(false);
+      }
+    }
+
+    function openCard() {
+      overlay.classList.add("hidden");
+      card.classList.add("open");
+      toggleMusic(true);
+    }
+
+    openBtn.addEventListener("click", openCard);
+    musicBtn.addEventListener("click", () => toggleMusic(false));
+
+    // Slender Upright Heart Christmas Tree
+    const canvas = document.getElementById("treeCanvas");
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, scatter = 0, angle = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.width = Math.floor(window.innerWidth * dpr);
+      h = canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const vw = () => window.innerWidth;
+    const vh = () => window.innerHeight;
+
+    const COUNT = 440;
+    const colors = ["#ff9ebb", "#ffc8da", "#ffe8be", "#fff6f8"];
+    const pts = Array.from({ length: COUNT }, (_, i) => {
+      const t = Math.pow(i / COUNT, 0.92);
+      const tier = 1 + Math.sin(t * Math.PI * 10) * 0.08;
+      return {
+        y: t,
+        radiusFactor: (0.008 + t * 0.255) * tier,
+        theta: i * 2.39996,
+        size: 5.5 + (i % 5) * 1.45,
+        color: colors[i % colors.length]
+      };
+    });
+
+    const sparkles = Array.from({ length: 42 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      r: 1 + (i % 3) * 0.9,
+      speed: 0.0004 + (i % 4) * 0.00018,
+      phase: i * 0.9
+    }));
+
+    function drawHeart(x, y, s, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s / 16, s / 16);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.bezierCurveTo(-10, -6, -18, 4, 0, 18);
+      ctx.bezierCurveTo(18, 4, 10, -6, 0, 5);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStar(x, y, outerR, innerR, pulse) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(pulse) * 0.06);
+      ctx.shadowColor = "rgba(255, 232, 190, 0.95)";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = "#fff1cf";
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    canvas.addEventListener("pointerdown", () => { scatter = 1; });
+
+    function loop() {
+      const cw = vw();
+      const ch = vh();
+      ctx.clearRect(0, 0, cw, ch);
+
+      angle += 0.0085;
+      scatter *= 0.93;
+
+      // Ambient sparkles
+      for (const sp of sparkles) {
+        sp.y += sp.speed;
+        if (sp.y > 1) sp.y = 0;
+        const twinkle = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(angle * 4 + sp.phase));
+        ctx.save();
+        ctx.globalAlpha = twinkle;
+        ctx.fillStyle = "#ffeef4";
+        ctx.beginPath();
+        ctx.arc(sp.x * cw, sp.y * ch, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const cx = cw / 2;
+      const topY = ch * 0.165;
+      const treeH = Math.min(ch * 0.39, 340);
+      const baseR = Math.min(cw, ch);
+
+      // Gold star topper
+      drawStar(cx, topY - 12, 15, 6.5, angle * 5);
+
+      const ordered = pts
+        .map((p) => {
+          const rot = p.theta + angle;
+          return { p, rot, depth: Math.cos(rot) };
+        })
+        .sort((a, b) => a.depth - b.depth);
+
+      for (const { p, rot, depth } of ordered) {
+        const spread = 1 + scatter * 0.72;
+        const x = cx + Math.sin(rot) * p.radiusFactor * baseR * spread;
+        const y = topY + p.y * treeH + depth * 4.5 - scatter * 28 * (p.y - 0.5);
+        const alpha = 0.38 + (depth + 1) * 0.31;
+        const scale = 0.72 + (depth + 1) * 0.24;
+        drawHeart(x, y, p.size * scale, p.color, alpha);
+      }
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
