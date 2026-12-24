@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas — bibiaomsin</title>
+  <style>
+    :root {
+      --bg1: #0b0714;
+      --bg2: #1f1029;
+      --rose: #ff8fb1;
+      --champagne: #ffe5b4;
+      --glass: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 143, 177, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(114, 152, 255, 0.2) 0%, transparent 50%),
+        linear-gradient(160deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+    canvas#treeCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      touch-action: manipulation;
+    }
+    .ui {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+      gap: 16px;
+      pointer-events: none;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .card {
+      pointer-events: auto;
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto 12px;
+      padding: 22px 20px;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      text-align: center;
+      display: none;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+    .card.open { display: block; }
+    .card h1 {
+      font-size: 24px;
+      color: var(--champagne);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .card p {
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: rgba(255, 255, 255, 0.94);
+    }
+    .from {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--rose);
+      font-weight: 600;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(10, 6, 18, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .overlay.hidden { display: none; }
+    .open-btn {
+      margin-top: 18px;
+      padding: 13px 28px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7aa2, #ffd39b);
+      color: #1b0d1e;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="treeCanvas"></canvas>
+
+  <div class="overlay" id="overlay">
+    <div style="text-align:center; max-width:360px;">
+      <div style="font-size:13px; letter-spacing:2px; color:var(--rose);">FOR BIBIAOMSIN</div>
+      <h2 style="font-size:30px; margin-top:6px;">Merry Christmas</h2>
+      <p style="margin-top:8px; font-size:14px; opacity:.88;">From bibimat</p>
+      <button class="open-btn" id="openBtn" type="button">เปิดการ์ดคริสต์มาส</button>
+    </div>
+  </div>
+
+  <div class="ui">
+    <div class="topbar">
+      <div class="pill">bibiaomsin · From bibimat</div>
+      <button class="pill" id="musicBtn" type="button">
+        <span id="musicState">▶</span>
+        <span>love 4 granted</span>
+      </button>
+    </div>
+
+    <div class="card" id="card">
+      <h1>Merry Christmas, bibiaomsin</h1>
+      <p>
+        คริสต์มาสนี้ขอให้เบบี๋มีความสุข ขอให้สุขภาพแข็งแรง ไม่ป่วย ทำอะไรก็ขอให้ผ่านไปได้ด้วยดี
+        ขอให้หายคัดจมูก ขอให้หายปวดหลัง ขอให้หายปวดขา ขอให้ประจำเดือนมาแล้วหมดไวๆ
+        แต่อยากให้เบบี๋ลดน้ำหวานลง และกินของที่มีประโยชน์เยอะๆ เป็นห่วง
+        สุดท้ายแล้วที่อยากจะบอกคือเป็นห่วงนะจุ๊บๆ
+      </p>
+      <div class="from">From bibimat</div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="https://files.catbox.moe/lzvncs.mp3" preload="metadata"></audio>
+
+  <script>
+    const START_AT = 102; // 1:42
+    const audio = document.getElementById("bgMusic");
+    const overlay = document.getElementById("overlay");
+    const card = document.getElementById("card");
+    const openBtn = document.getElementById("openBtn");
+    const musicBtn = document.getElementById("musicBtn");
+    const musicState = document.getElementById("musicState");
+    let didSeek = false;
+
+    function seekToStart(force = false) {
+      if (!Number.isFinite(audio.duration) || audio.duration <= START_AT) return;
+      if (!didSeek || force) {
+        try {
+          audio.currentTime = START_AT;
+          didSeek = true;
+        } catch (_) {}
+      }
+    }
+
+    audio.addEventListener("loadedmetadata", () => seekToStart(false));
+    audio.addEventListener("canplay", () => seekToStart(false));
+    audio.addEventListener("ended", () => {
+      seekToStart(true);
+      audio.play().catch(() => {});
+    });
+
+    async function toggleMusic(forcePlay = false) {
+      try {
+        if (audio.paused || forcePlay) {
+          seekToStart(false);
+          await audio.play();
+          setTimeout(() => seekToStart(false), 300);
+          musicState.textContent = "❚❚";
+        } else {
+          audio.pause();
+          musicState.textContent = "▶";
+        }
+      } catch (_) {
+        musicState.textContent = "▶";
+      }
+    }
+
+    function openCard() {
+      overlay.classList.add("hidden");
+      card.classList.add("open");
+      toggleMusic(true);
+    }
+
+    openBtn.addEventListener("click", openCard);
+    musicBtn.addEventListener("click", () => toggleMusic(false));
+
+    // Upright Tiered Heart Christmas Tree with Star Topper
+    const canvas = document.getElementById("treeCanvas");
+    const ctx = canvas.getContext("2d");
+    let w = 0, h = 0, scatter = 0, angle = 0;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const COUNT = 520;
+    const colors = ["#ff8fb1", "#ffc2d4", "#ffe5b4", "#fff5f7"];
+    const pts = Array.from({ length: COUNT }, (_, i) => {
+      const t = i / COUNT; // 0 = top (tip), 1 = bottom (base)
+      const tierWave = Math.sin(t * Math.PI * 5) * 0.032;
+      const radiusFactor = Math.max(0.015, t * 0.24 + tierWave * t);
+      return {
+        y: t,
+        radiusFactor,
+        theta: i * 2.39996,
+        size: 5 + (i % 5) * 1.3,
+        color: colors[i % colors.length]
+      };
+    });
+
+    function drawHeart(x, y, s, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s / 16, s / 16);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, 5);
+      ctx.bezierCurveTo(-10, -6, -18, 4, 0, 18);
+      ctx.bezierCurveTo(18, 4, 10, -6, 0, 5);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawStar(x, y, outerR, innerR, pulse) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(pulse) * 0.08);
+      ctx.shadowColor = "rgba(255, 229, 180, 0.95)";
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = "#ffe5b4";
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    canvas.addEventListener("pointerdown", () => { scatter = 1; });
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      angle += 0.008;
+      scatter *= 0.94;
+      const cx = w / 2;
+      const topY = h * 0.135;
+      const treeH = h * 0.31;
+      const baseR = Math.min(w, h);
+
+      // Gold star topper above the tree
+      drawStar(cx, topY - 14, 16, 7, angle * 6);
+
+      for (const p of pts) {
+        const rot = p.theta + angle;
+        const depth = Math.cos(rot);
+        const spread = 1 + scatter * 0.65;
+        const x = cx + Math.sin(rot) * p.radiusFactor * baseR * spread;
+        const y = topY + p.y * treeH + (depth * 5) - scatter * 24 * (p.y - 0.5);
+        const alpha = 0.35 + (depth + 1) * 0.32;
+        drawHeart(x, y, p.size * (0.7 + (depth + 1) * 0.25), p.color, alpha);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
